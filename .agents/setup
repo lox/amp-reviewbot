@@ -76,4 +76,5 @@ if [[ "$(cd "$shim_dir" && pwd -P)" != "$(cd "$local_bin" && pwd -P)" ]]; then
 fi
 
 printf 'Installing npm dependencies...\n'
-time "$mise_bin" exec -- npm ci
+# Node is installed above; stop exec auto-installing the other mise.toml tools.
+time MISE_EXEC_AUTO_INSTALL=false "$mise_bin" exec -- npm ci
