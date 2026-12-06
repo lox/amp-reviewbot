@@ -54,7 +54,8 @@ EOF
 fi
 
 printf 'Installing tool versions...\n'
-time "$mise_bin" install
+# Only node: flyctl in mise.toml is for the Buildkite deploy steps.
+time "$mise_bin" install node
 "$mise_bin" reshim
 
 # Agent shell commands run as non-login bash with a fixed PATH that includes

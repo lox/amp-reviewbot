@@ -118,7 +118,7 @@ Deploy:
 fly deploy
 ```
 
-Pushes to `main` deploy automatically from Buildkite (`.buildkite/pipeline.yml`) after typechecking, tests, the build, and the image build pass. Save an app-scoped Fly deploy token (`flyctl tokens create deploy --app lox-amp-reviewbot`) as the Buildkite secret `REVIEWBOT_FLY_DEPLOY`, available to the amp-reviewbot pipeline.
+Pushes to `main` deploy automatically from Buildkite (`.buildkite/pipeline.yml`) after typechecking, tests, the build, and the image build pass. Save an app-scoped Fly deploy token (`flyctl tokens create deploy --app lox-amp-reviewbot`) as the Buildkite secret `REVIEWBOT_FLY_DEPLOY`. Restrict its access policy to the amp-reviewbot pipeline **and** the `main` branch, so PR builds cannot read it (fork PR builds must stay off).
 
 Deployment changes external state; review the Fly application, region, database, and secret configuration before running these commands.
 
