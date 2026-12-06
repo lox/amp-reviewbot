@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Builds the Fly image for this commit, and pushes it on main.
+# usage: .buildkite/build-image FLY_APP SECRET_NAME
+set -euo pipefail
+
+image="registry.fly.io/$1:$BUILDKITE_COMMIT"
+# Fly Machines run amd64; a plain manifest avoids attestation indexes.
+build=(docker buildx build --platform linux/amd64 --provenance=false --tag "$image")
+
+# Pull requests only verify the image, so they never receive the Fly credential.
+if [[ "${BUILDKITE_BRANCH:-}" != main || "${BUILDKITE_PULL_REQUEST:-false}" != false ]]; then
+  "${build[@]}" .
+  exit 0
+fi
+
+set +x
+FLY_API_TOKEN=$(buildkite-agent secret get "$2")
+export FLY_API_TOKEN
+flyctl auth docker
+"${build[@]}" --push .

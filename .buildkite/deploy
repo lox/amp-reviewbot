@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Deploys the image built for this commit, unless main has moved on.
+# usage: .buildkite/deploy FLY_APP SECRET_NAME
+set -euo pipefail
+
+if [[ "${BUILDKITE_BRANCH:-}" != main || "${BUILDKITE_PULL_REQUEST:-false}" != false ]]; then
+  echo 'Only non-PR main builds can deploy.' >&2
+  exit 1
+fi
+
+# Checked while holding the concurrency slot, so an older build never rolls back a newer one.
+latest=$(git ls-remote origin refs/heads/main | cut -f1)
+if [[ -z "$latest" ]]; then
+  echo 'Cannot determine current main head.' >&2
+  exit 1
+fi
+if [[ "$BUILDKITE_COMMIT" != "$latest" ]]; then
+  echo "Skipping superseded main build; main is now $latest."
+  exit 0
+fi
+
+set +x
+FLY_API_TOKEN=$(buildkite-agent secret get "$2")
+export FLY_API_TOKEN
+flyctl deploy --app "$1" --image "registry.fly.io/$1:$BUILDKITE_COMMIT" --ha=false --yes

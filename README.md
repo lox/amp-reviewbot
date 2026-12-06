@@ -118,7 +118,7 @@ Deploy:
 fly deploy
 ```
 
-Pushes to `main` deploy automatically after typechecking, tests, and the build pass. Configure an app-scoped Fly deploy token as the repository Actions secret `FLY_API_TOKEN` to enable the workflow.
+Pushes to `main` deploy automatically from Buildkite (`.buildkite/pipeline.yml`) after typechecking, tests, the build, and the image build pass. Save an app-scoped Fly deploy token (`flyctl tokens create deploy --app lox-amp-reviewbot`) as the Buildkite secret `REVIEWBOT_FLY_DEPLOY`, available to the amp-reviewbot pipeline.
 
 Deployment changes external state; review the Fly application, region, database, and secret configuration before running these commands.
 

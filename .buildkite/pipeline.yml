@@ -1,0 +1,39 @@
+agents:
+  queue: default
+
+# Attach the hosted cache volume; mise keeps Node and flyctl there.
+cache: ".buildkite/cache-volume"
+
+steps:
+  - label: ":typescript: Typecheck, test and build"
+    key: check
+    plugins:
+      - mise#v1.1.6:
+          install_args: node
+    command: |
+      npm ci --no-audit --no-fund
+      npm run typecheck
+      npm test
+      npm run build
+    timeout_in_minutes: 10
+
+  # Builds alongside the checks so a main deploy only has to roll out the image.
+  - label: ":docker: Build deployment image"
+    key: build-image
+    plugins:
+      - mise#v1.1.6:
+          install_args: flyctl
+    command: .buildkite/build-image lox-amp-reviewbot REVIEWBOT_FLY_DEPLOY
+    timeout_in_minutes: 15
+
+  - label: ":fly: Deploy main"
+    key: deploy
+    depends_on: [check, build-image]
+    if: build.branch == "main" && build.pull_request.id == null
+    plugins:
+      - mise#v1.1.6:
+          install_args: flyctl
+    command: .buildkite/deploy lox-amp-reviewbot REVIEWBOT_FLY_DEPLOY
+    concurrency: 1
+    concurrency_group: lox-amp-reviewbot-production
+    timeout_in_minutes: 20
